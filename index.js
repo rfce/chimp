@@ -30,38 +30,36 @@ const server = new SMTPServer({
 
   // Handle email data
   onData(stream, session, callback) {
-    simpleParser(stream)
-      .then((parsed) => {
-        console.log("---- NEW EMAIL ----");
-        console.log("From:", parsed.from?.text);
-        console.log("To:", parsed.to?.text);
-        console.log("Subject:", parsed.subject);
-        console.log("Text:", parsed.text);
+  simpleParser(stream)
+    .then((parsed) => {
+      console.log("---- NEW EMAIL ----");
+      console.log("From:", parsed.from?.text);
+      console.log("To:", parsed.to?.text);
+      console.log("Subject:", parsed.subject);
+      console.log("Text:", parsed.text);
 
-        // 🔥 Example: extract userId from email like user123@trackpixels.online
-        const recipient = parsed.to?.value?.[0]?.address || "";
-        const userId = recipient.split("@")[0];
+      const recipient = parsed.to?.value?.[0]?.address || "";
+      const userId = recipient.split("@")[0];
 
-        console.log("User ID:", userId);
+      console.log("User ID:", userId);
 
-        // 💾 Save raw email (optional)
-        const filePath = path.join(
-          "./emails",
-          `${Date.now()}-${userId}.txt`
-        );
+      const filePath = path.join(
+        "./emails",
+        `${Date.now()}-${userId}.txt`
+      );
 
-        fs.mkdirSync("./emails", { recursive: true });
-        fs.writeFileSync(filePath, parsed.text || "");
+      fs.mkdirSync("./emails", { recursive: true });
+      fs.writeFileSync(filePath, parsed.text || "");
 
-        console.log("Saved to:", filePath);
-      })
-      .catch((err) => {
-        console.error("Parse error:", err);
-      });
+      console.log("Saved to:", filePath);
 
-    callback();
-  },
-
+      callback(); // ✅ move here
+    })
+    .catch((err) => {
+      console.error("Parse error:", err);
+      callback(err);
+    });
+},
   // Optional logging
   onConnect(session, callback) {
     console.log("Client connected:", session.remoteAddress);
